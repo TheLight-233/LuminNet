@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <RepositoryUrl>https://github.com/TheLight-233/LuminNet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+</Project>

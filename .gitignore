@@ -1,0 +1,37 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Tt]est[Rr]esults/
+artifacts/
+
+# Visual Studio / Rider / IDE state
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# NuGet and generated files
+*.nupkg
+*.snupkg
+project.assets.json
+project.nuget.cache
+*.csproj.nuget.*
+
+# Coverage, profiling and local logs
+coverage/
+*.coverage
+*.coveragexml
+*.log
+
+# OS files and local archives
+.DS_Store
+Thumbs.db
+*.zip
+
+# Local environment files
+.env
+.env.*
+!.env.example

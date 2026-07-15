@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.0</TargetFramework>
+        <Nullable>enable</Nullable>
+        <AssemblyName>LuminNet.Generator</AssemblyName>
+        <PackageId>LuminNet.Generator</PackageId>
+        <Description>Roslyn source generator for LuminNet protocol dispatch and RPC stubs.</Description>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <LangVersion>13</LangVersion>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <IsAnalyzer>true</IsAnalyzer>
+        <IsRoslynComponent>true</IsRoslynComponent>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" PrivateAssets="all"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove="Comparer.cs" />
+    </ItemGroup>
+
+</Project>
