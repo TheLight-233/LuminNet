@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "dependencies": {
+    ".NETStandard,Version=v2.1": {
+      "LuminPack": {
+        "type": "Direct",
+        "requested": "[2.0.0-rc.2, 2.0.0-rc.2]",
+        "resolved": "2.0.0-rc.2",
+        "contentHash": "2AZkp+dgrqw+QkNCVtjjmdll1l31D2cV4cvvky77o9nH/QIA44NyogplwpsHTNU+ucXcFWtejs/VvN7wRr/DEg==",
+        "dependencies": {
+          "System.Collections.Immutable": "9.0.8",
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2"
+        }
+      },
+      "LuminTask": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "m7ZfA3UPExqeVbfkwsDdRUk1+ZgQrWGUl7tO2dLJkgfBa30d6HUdin4J5+2IbVHKtQSBCDK3/Z+CCU9W0gMFbg==",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "6.1.2"
+        }
+      },
+      "System.Collections.Immutable": {
+        "type": "Transitive",
+        "resolved": "9.0.8",
+        "contentHash": "Eje6exD7AGKPg5SIkmjyWTBq0KK6SpfTBfdFUmpGG07mNbYimFJ+jyVnILcs0ikFOXoYTBpBOxKYgAk2hhjYOw==",
+        "dependencies": {
+          "System.Runtime.CompilerServices.Unsafe": "6.0.0"
+        }
+      },
+      "System.Runtime.CompilerServices.Unsafe": {
+        "type": "Transitive",
+        "resolved": "6.1.2",
+        "contentHash": "2hBr6zdbIBTDE3EhK7NSVNdX58uTK6iHW/P/Axmm9sl1xoGSLqDvMtpecn226TNwHByFokYwJmt/aQQNlO5CRw=="
+      },
+      "LuminNet": {
+        "type": "Project",
+        "dependencies": {
+          "LuminPack": "[2.0.0-rc.2, 2.0.0-rc.2]",
+          "LuminTask": "[1.0.7, )",
+          "System.Runtime.CompilerServices.Unsafe": "[6.1.2, )"
+        }
+      }
+    },
+    "net10.0": {
+      "LuminPack": {
+        "type": "Direct",
+        "requested": "[2.0.0-rc.2, 2.0.0-rc.2]",
+        "resolved": "2.0.0-rc.2",
+        "contentHash": "2AZkp+dgrqw+QkNCVtjjmdll1l31D2cV4cvvky77o9nH/QIA44NyogplwpsHTNU+ucXcFWtejs/VvN7wRr/DEg=="
+      },
+      "LuminTask": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "m7ZfA3UPExqeVbfkwsDdRUk1+ZgQrWGUl7tO2dLJkgfBa30d6HUdin4J5+2IbVHKtQSBCDK3/Z+CCU9W0gMFbg=="
+      },
+      "LuminNet": {
+        "type": "Project",
+        "dependencies": {
+          "LuminPack": "[2.0.0-rc.2, 2.0.0-rc.2]",
+          "LuminTask": "[1.0.7, )"
+        }
+      }
+    },
+    "net8.0": {
+      "LuminPack": {
+        "type": "Direct",
+        "requested": "[2.0.0-rc.2, 2.0.0-rc.2]",
+        "resolved": "2.0.0-rc.2",
+        "contentHash": "2AZkp+dgrqw+QkNCVtjjmdll1l31D2cV4cvvky77o9nH/QIA44NyogplwpsHTNU+ucXcFWtejs/VvN7wRr/DEg=="
+      },
+      "LuminTask": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "m7ZfA3UPExqeVbfkwsDdRUk1+ZgQrWGUl7tO2dLJkgfBa30d6HUdin4J5+2IbVHKtQSBCDK3/Z+CCU9W0gMFbg=="
+      },
+      "LuminNet": {
+        "type": "Project",
+        "dependencies": {
+          "LuminPack": "[2.0.0-rc.2, 2.0.0-rc.2]",
+          "LuminTask": "[1.0.7, )"
+        }
+      }
+    },
+    "net9.0": {
+      "LuminPack": {
+        "type": "Direct",
+        "requested": "[2.0.0-rc.2, 2.0.0-rc.2]",
+        "resolved": "2.0.0-rc.2",
+        "contentHash": "2AZkp+dgrqw+QkNCVtjjmdll1l31D2cV4cvvky77o9nH/QIA44NyogplwpsHTNU+ucXcFWtejs/VvN7wRr/DEg=="
+      },
+      "LuminTask": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "m7ZfA3UPExqeVbfkwsDdRUk1+ZgQrWGUl7tO2dLJkgfBa30d6HUdin4J5+2IbVHKtQSBCDK3/Z+CCU9W0gMFbg=="
+      },
+      "LuminNet": {
+        "type": "Project",
+        "dependencies": {
+          "LuminPack": "[2.0.0-rc.2, 2.0.0-rc.2]",
+          "LuminTask": "[1.0.7, )"
+        }
+      }
+    }
+  }
+}

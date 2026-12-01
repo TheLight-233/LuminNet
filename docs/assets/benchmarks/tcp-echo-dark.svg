@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 259" role="img" aria-labelledby="title desc">
+<title id="title">LuminNet TCP echo benchmark</title>
+<desc id="desc">Median LuminNet throughput and P99 round trip latency by concurrent in-flight requests.</desc>
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="960" height="259" rx="12" fill="#0d1117"/>
+<rect x="12" y="10" width="462" height="206" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="32" y="42" font-size="20" font-weight="650" fill="#f0f6fc" text-anchor="start">TCP echo throughput</text>
+<text x="32" y="64" font-size="13" font-weight="400" fill="#9ca8b5" text-anchor="start">RPC/s · higher is better</text>
+<text x="32" y="97" font-size="13" font-weight="600" fill="#f0f6fc" text-anchor="start">1 in flight</text>
+<rect x="32" y="108" width="306.00" height="16" rx="4" fill="#30363d"/>
+<rect x="32" y="108" width="68.37" height="16" rx="4" fill="#58a6ff"/>
+<text x="452" y="121" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">11,171</text>
+<text x="32" y="159" font-size="13" font-weight="600" fill="#f0f6fc" text-anchor="start">32 in flight</text>
+<rect x="32" y="170" width="306.00" height="16" rx="4" fill="#30363d"/>
+<rect x="32" y="170" width="288.28" height="16" rx="4" fill="#58a6ff"/>
+<text x="452" y="183" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">47,104</text>
+<rect x="486" y="10" width="462" height="206" rx="10" fill="#161b22" stroke="#30363d"/>
+<text x="506" y="42" font-size="20" font-weight="650" fill="#f0f6fc" text-anchor="start">TCP echo P99 latency</text>
+<text x="506" y="64" font-size="13" font-weight="400" fill="#9ca8b5" text-anchor="start">µs · lower is better</text>
+<text x="506" y="97" font-size="13" font-weight="600" fill="#f0f6fc" text-anchor="start">1 in flight</text>
+<rect x="506" y="108" width="306.00" height="16" rx="4" fill="#30363d"/>
+<rect x="506" y="108" width="46.97" height="16" rx="4" fill="#58a6ff"/>
+<text x="926" y="121" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">184.2</text>
+<text x="506" y="159" font-size="13" font-weight="600" fill="#f0f6fc" text-anchor="start">32 in flight</text>
+<rect x="506" y="170" width="306.00" height="16" rx="4" fill="#30363d"/>
+<rect x="506" y="170" width="305.82" height="16" rx="4" fill="#58a6ff"/>
+<text x="926" y="183" font-size="14" font-weight="600" fill="#f0f6fc" text-anchor="end">1,199.3</text>
+<text x="32" y="243" font-size="14" font-weight="650" fill="#f0f6fc" text-anchor="start">LuminNet</text>
+<text x="932" y="243" font-size="13" font-weight="400" fill="#9ca8b5" text-anchor="end">Separate processes · Windows x64</text>
+</svg>

@@ -1,0 +1,26 @@
+[
+  {
+    "routes": 8,
+    "timing": "routes=8 ns/op=10.2 allocated=0",
+    "native_bytes": 191,
+    "prologue": "sub      rsp, 40\nmov      r10d, r8d\nmov      rax, r9"
+  },
+  {
+    "routes": 128,
+    "timing": "routes=128 ns/op=20.3 allocated=0",
+    "native_bytes": 275,
+    "prologue": "push     r15\npush     r14\npush     rdi\npush     rsi\npush     rbp\npush     rbx\nsub      rsp, 40\nmov      rdi, rcx\nmov      ebx, edx\nmov      ebp, r8d\nmov      rsi, r9"
+  },
+  {
+    "routes": 1024,
+    "timing": "routes=1024 ns/op=27.1 allocated=0",
+    "native_bytes": 275,
+    "prologue": "push     r15\npush     r14\npush     rdi\npush     rsi\npush     rbp\npush     rbx\nsub      rsp, 40\nmov      rdi, rcx\nmov      ebx, edx\nmov      ebp, r8d\nmov      rsi, r9"
+  },
+  {
+    "routes": 4096,
+    "timing": "routes=4096 ns/op=58.9 allocated=0",
+    "native_bytes": 275,
+    "prologue": "push     r15\npush     r14\npush     rdi\npush     rsi\npush     rbp\npush     rbx\nsub      rsp, 40\nmov      rdi, rcx\nmov      ebx, edx\nmov      ebp, r8d\nmov      rsi, r9"
+  }
+]

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/LuminNet.Core/LuminNet.Core.csproj" />
+    <ProjectReference Include="../../src/LuminNet.Generator/LuminNet.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <PackageReference Include="LuminPack" Version="[$(LuminPackVersion)]" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Verify solution layout
+        shell: pwsh
+        run: ./tools/LuminNet.RepositoryChecks/check-solution.ps1
+      - run: dotnet restore LuminNet.sln --locked-mode
+      - id: build
+        run: dotnet build LuminNet.sln -c Release --no-restore -warnaserror
+      - name: Runtime and transport integration tests
+        run: dotnet test tests/LuminNet.Tests -c Release --no-build --no-restore --blame-hang-timeout 90s --logger trx --collect "XPlat Code Coverage" --results-directory artifacts/test-results/runtime
+      - name: Generator tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet test tests/LuminNet.Tests.Generator -c Release --no-build --no-restore --blame-hang-timeout 90s --logger trx --collect "XPlat Code Coverage" --results-directory artifacts/test-results/generator
+      - name: IDE code-fix tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: dotnet test tests/LuminNet.Tests.CodeFixes -c Release --no-build --no-restore --blame-hang-timeout 90s --logger trx --collect "XPlat Code Coverage" --results-directory artifacts/test-results/codefixes
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: test-results-${{ matrix.os }}
+          path: artifacts/test-results/
+          if-no-files-found: warn
+
+  workflows:
+    name: Validate workflow definitions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify benchmark charts
+        run: python3 benchmarks/LuminNet.RpcBenchmark/chart.py --check
+      - name: actionlint
+        shell: bash
+        run: |
+          dir="$(mktemp -d)"
+          url='https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz'
+          curl --fail --location --retry 3 --retry-all-errors "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output "$dir/actionlint.tar.gz"
+          echo "233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  $dir/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$dir/actionlint.tar.gz" -C "$dir" actionlint
+          "$dir/actionlint" -color

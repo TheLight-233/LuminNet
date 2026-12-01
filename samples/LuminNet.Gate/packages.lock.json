@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "LuminPack": {
+        "type": "Transitive",
+        "resolved": "2.0.0-rc.2",
+        "contentHash": "2AZkp+dgrqw+QkNCVtjjmdll1l31D2cV4cvvky77o9nH/QIA44NyogplwpsHTNU+ucXcFWtejs/VvN7wRr/DEg=="
+      },
+      "LuminTask": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "m7ZfA3UPExqeVbfkwsDdRUk1+ZgQrWGUl7tO2dLJkgfBa30d6HUdin4J5+2IbVHKtQSBCDK3/Z+CCU9W0gMFbg=="
+      },
+      "LuminNet": {
+        "type": "Project",
+        "dependencies": {
+          "LuminPack": "[2.0.0-rc.2, 2.0.0-rc.2]",
+          "LuminTask": "[1.0.7, )"
+        }
+      }
+    }
+  }
+}

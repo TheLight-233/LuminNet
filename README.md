@@ -1,157 +1,227 @@
-# LuminNet
+<div align="center">
 
-LuminNet 是一个面向 .NET 的高性能网络与 RPC 框架。它使用 Roslyn 源生成器生成消息分发、序列化调用和 RPC 辅助方法，减少运行时反射与重复分配，适合游戏服务器、实时服务和网关场景。
+# ✨ LuminNet
 
-> 项目仍在持续开发中，API 和线协议可能发生变化。生产环境使用前请先完成自己的压力测试与兼容性验证。
+**Source-generated networking and RPC for .NET**
 
-## 主要特性
+*TCP · WebSocket · KCP · Gate routing*
 
-- TCP、WebSocket 和 KCP 传输。
-- 单向消息、请求/响应 RPC，以及 Gate 网关转发。
-- 基于 Roslyn incremental generator 的强类型代码生成。
-- 基于 LuminPack 的二进制序列化，支持多目标框架。
-- 异步 API、连接生命周期事件、心跳检测和 RPC 超时控制。
-- 最大帧长度、转发 key 长度和 KCP 会话数限制，降低恶意输入造成的内存风险。
-- 支持 .NET 8、.NET 9、.NET 10 和 .NET Standard 2.1。
+[![CI](https://github.com/TheLight-233/LuminNet/actions/workflows/ci.yml/badge.svg)](https://github.com/TheLight-233/LuminNet/actions/workflows/ci.yml)
+[![Fuzzing](https://github.com/TheLight-233/LuminNet/actions/workflows/fuzz.yml/badge.svg)](https://github.com/TheLight-233/LuminNet/actions/workflows/fuzz.yml)
+[![CodeQL](https://github.com/TheLight-233/LuminNet/actions/workflows/codeql.yml/badge.svg)](https://github.com/TheLight-233/LuminNet/actions/workflows/codeql.yml)
+[![License](https://img.shields.io/github/license/TheLight-233/LuminNet?style=flat-square&label=License)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/TheLight-233/LuminNet?style=flat-square&logo=github&label=Stars)](https://github.com/TheLight-233/LuminNet/stargazers)
 
-## 项目结构
+![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![.NET Standard](https://img.shields.io/badge/.NET%20Standard-2.1-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 
-```text
-src/
-  LuminNet/              # 网络运行库
-  LuminNet.Generator/    # Roslyn 源生成器
-samples/
-  LuminNet.Samples.Shared/ # Client/Server/Gate 共享协议源文件
-  LuminNet.Client/       # 客户端示例
-  LuminNet.Server/       # 服务端示例
-  LuminNet.Gate/         # 网关转发示例
+**English** · [简体中文](docs/README.cn.md)
+
+[Quick Start](#-quick-start) ·
+[A Quick Tour](#-a-quick-tour) ·
+[Documentation](#-documentation) ·
+[Benchmarks](#-benchmarks) ·
+[Packages](#-packages)
+
+</div>
+
+---
+
+**LuminNet** is a .NET networking library for real-time applications and game servers. Define a request once, write a static server method, and call it over TCP, binary WebSocket or KCP. A Gate can relay the same request to a named backend.
+
+## 🌟 .NET features
+
+- **Typed messages and RPCs.** The compiler generates client calls and server dispatch from shared C# types. It reports mismatched handlers and duplicate routes at their declarations.
+- **Buffer reuse.** Fixed-width struct protocols support allocation-free hot paths after warmup. Generated codecs can append directly to a caller-owned LuminPack buffer.
+- **Connection management.** Sessions support heartbeats, RPC timeouts and queue limits. A Gate can authorize each forwarding alias.
+
+## 📦 Installation
+
+> [!IMPORTANT]
+> This README documents LuminNet 2.0. Build the candidate locally or obtain it from the release workflow. Deploy the v2 client, Gate, and server together because v2 changes the wire format.
+
+Add the candidate directory as a NuGet source. Projects with protocol models or handlers reference the runtime, generator, and LuminPack. [Build from source and obtain candidates](docs/getting-started.md)
+
+```xml
+<ItemGroup>
+  <PackageReference Include="LuminNet" Version="2.0.0-rc.1" />
+  <PackageReference Include="LuminNet.Generator" Version="2.0.0-rc.1" PrivateAssets="all" />
+  <PackageReference Include="LuminPack" Version="2.0.0-rc.2" />
+</ItemGroup>
 ```
 
-构建所需的 `LuminKcp.Core.dll` 位于 `src/LuminNet/libs/`。它来自同一作者的 [LuminKcp](https://github.com/TheLight-233/LuminKcp) 项目，并使用 MIT License。
+The runtime targets `net8.0`, `net9.0`, `net10.0`, and `netstandard2.1`. Use the .NET 10 SDK to build the repository.
 
-## 环境要求
+## 🚀 Quick Start
 
-- .NET 10 SDK（用于构建完整解决方案）。
-- Windows、Linux 或 macOS；WebSocket 服务端使用 .NET 的 `HttpListener`，具体平台行为请自行验证。
+For AI coding assistants, copy the `skills/luminnet` folder into your assistant’s skill directory. It covers writing protocols, binding static handlers and using generated client and Gate APIs. [LuminNet skill](skills/luminnet/SKILL.md)
 
-## 从源码构建
-
-```bash
-dotnet restore LuminNet.sln
-dotnet build LuminNet.sln -c Release
-```
-
-运行示例：
-
-```bash
-dotnet run --project samples/LuminNet.Server/LuminNet.Server.csproj
-dotnet run --project samples/LuminNet.Gate/LuminNet.Gate.csproj
-dotnet run --project samples/LuminNet.Client/LuminNet.Client.csproj
-```
-
-示例默认使用本机 KCP 端口。启动顺序和端口配置请以各示例的 `Program.cs` 为准。
-
-## 快速开始
-
-### 定义消息和 RPC
-
-消息类型使用 `LuminPackable`，客户端消息使用 `LuminNetMessage` 或 `LuminNetRpc` 标记：
+A shared `Request` can be sent as a one-way message or as an RPC returning `Response`. This complete `Program.cs` sends one of each and prints `322` and `2000`.
 
 ```csharp
-using LuminNet.Attribute;
-using LuminPack.Attribute;
-
-[LuminPackable]
-[LuminNetMessage]
-[LuminNetRpc(typeof(Pong))]
-public class Ping
-{
-    public int Id;
-}
-
-[LuminPackable]
-public class Pong
-{
-    public int Id;
-}
-```
-
-### 编写服务端处理器
-
-源生成器会根据 `LuminProtocol` 生成分发代码，并注册对应的协议处理器：
-
-```csharp
-using LuminNet;
-using LuminNet.Attribute;
-using LuminThread;
-
-public static class ProtocolHandlers
-{
-    [LuminProtocol(typeof(Ping), typeof(Pong))]
-    public static async LuminTask Handle(
-        Session session, Ping request, Pong response)
-    {
-        response.Id = request.Id + 1;
-        await LuminTask.CompletedTask();
-    }
-}
-```
-
-### 连接并发送
-
-生成器会为消息生成类似 `SendPing`、`SendPingForPong` 的扩展方法：
-
-```csharp
+using System;
 using LuminNet;
 using LuminNet.Enum;
 using LuminNet.Generated;
 
-LuminNetRuntime.Initialize();
+try
+{
+    LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 9000, RpcHandlers.All);
+    using var session = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 9000);
+    await session.SendRequest(322);
+    var request = new Request { ID = 1000 };
+    Response response = await session.SendRpc(request);
+    Console.WriteLine(response.ID); // 2000
+}
+finally { LuminNetwork.Shutdown(); }
 
-var session = await LuminNetwork.ConnectAsync(
-    NetworkProtocol.Tcp, "127.0.0.1", 9000);
+public class Request : IMessage, IRpc<Response> { public int ID; }
+public class Response { public int ID; }
 
-await session.SendPing(new Ping { Id = 42 });
-var response = await session.SendPingForPong(new Ping { Id = 42 });
-
-session.Disconnect();
+public static class RequestHandler
+{
+    public static void LogRequest(Request message) => Console.WriteLine(message.ID);
+    public static void Query(Request request, Response response) => response.ID = request.ID + 1000;
+}
 ```
 
-如果 `LuminNetMessage` 或 `LuminNetRpc` 指定了目标 key，例如 `[LuminNetRpc(typeof(Pong), "Server")]`，生成的方法会发送转发帧，Gate 可以根据该 key 将请求转发到后端会话。
+## 🧭 A Quick Tour
 
-## 网络配置
+<details>
+<summary><b>📡 Define the shared protocol and the server methods</b></summary>
+
+`IMessage` enables one-way sends. `IRpc<Response>` pairs the request with its reply. Put the two models in the shared project and the handler in the server project.
 
 ```csharp
-LuminNetwork.HeartbeatInterval = TimeSpan.FromSeconds(15);
-LuminNetwork.HeartbeatTimeout = TimeSpan.FromSeconds(60);
-LuminNetwork.RpcTimeout = TimeSpan.FromSeconds(10);
-LuminNetwork.MaxPayloadLength = 4 * 1024 * 1024;
+public class Request : IMessage, IRpc<Response> { public int ID; }
+public class Response { public int ID; }
 
-LuminNetwork.SetLog(new ConsoleLog());
-LuminNetwork.Listen(NetworkProtocol.Tcp, "0.0.0.0", 9000);
+public static class RequestHandler
+{
+    public static void LogRequest(Request message) => Console.WriteLine(message.ID);
+    public static void Query(Request request, Response response) => response.ID = request.ID + 1000;
+}
+```
+
+</details>
+
+<details>
+<summary><b>📨 Send fields or a request instance</b></summary>
+
+On a connected session, a one-way send completes after the local write. An RPC completes when the reply arrives.
+
+```csharp
+await session.SendRequest(322);
+Response response = await session.RequestAsync(1000);
+Console.WriteLine(response.ID); // 2000
+```
+
+If you already have a request, the client can infer its response type.
+
+```csharp
+var request = new Request { ID = 7 };
+await session.Send(request);
+Response response = await session.SendRpc(request);
+Console.WriteLine(response.ID); // 1007
+```
+
+</details>
+
+<details>
+<summary><b>🔗 Forward through a Gate</b></summary>
+
+On the Gate, connect the backend under the alias `Server` and listen for clients.
+
+```csharp
+LuminNetwork.AuthorizeForwarding = (_, route) => route == "Server";
+LuminNetwork.Connect("Server", NetworkProtocol.Tcp, "127.0.0.1", 9000);
+LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 8080);
 LuminNetwork.KeepAlive();
 ```
 
-可通过 `LuminNetwork.OnConnected`、`OnDisconnected` 和 `OnError` 订阅连接事件。服务关闭时调用 `LuminNetwork.Shutdown()`。
+The client connects to the Gate and selects the backend. Add `[LuminNetAutoSwitching("Server")]` to the shared request to make that route the default.
 
-## 依赖
+```csharp
+using var gate = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 8080);
+Response response = await gate.RequestAsync(1000, route: "Server");
+```
 
-运行库使用以下组件：
+</details>
 
-- [LuminPack](https://github.com/TheLight-233/LuminPack)：二进制序列化。
-- [LuminTask](https://github.com/TheLight-233/LuminTask)：异步任务抽象。
-- [LuminDelegate](https://github.com/TheLight-233/LuminDelegate)。
-- [LuminObjectPool](https://github.com/TheLight-233/LuminObjectPool)。
-- [LuminKcp](https://github.com/TheLight-233/LuminKcp)：KCP 核心实现。
+<details>
+<summary><b>✍️ Append a payload to an existing buffer</b></summary>
 
-## 贡献
+The generated writer returns the number of payload bytes appended. Use the offset and length to read back just that request.
 
-欢迎提交 Issue 和 Pull Request。提交代码前请确保：
+```csharp
+using var writer = new LuminPack.Utility.LuminBufferWriter(true);
+var request = new Request { ID = 123 };
+int start = writer.CurrentIndex;
+int length = RequestRpcProtocol.WriteRequest(writer, in request);
+Request decoded = RequestRpcProtocol.ReadRequest(writer.GetSpan().Slice(start, length));
+```
 
-1. `dotnet build LuminNet.sln -c Release` 构建成功。
-2. 不提交 `bin/`、`obj/`、IDE 配置和本地压缩包。
-3. 协议或公共 API 发生变化时同步更新 README 和示例。
+</details>
 
-## License
+<details>
+<summary><b>♻️ Reuse a reply in an attribute-based protocol</b></summary>
 
-本项目基于 [MIT License](LICENSE) 开源。
+Give each in-flight RPC its own destination. The attribute-based Echo example decodes into the supplied object and reuses its byte array. [Echo protocol](tests/LuminNet.Tests/ProtocolTests.cs)
+
+```csharp
+var request = new Echo { Id = 7, Data = new byte[128] };
+var destination = new EchoReply { Data = new byte[128] };
+EchoReply reply = await session.SendEchoForEchoReply(request, destination);
+```
+
+</details>
+
+## 📊 Benchmarks
+
+The two-process LuminNet TCP echo benchmark uses one loopback connection, two concurrency levels, and three rounds per scenario. The bars show median throughput and P99 round-trip latency.
+
+| Test machine | Setup |
+| --- | --- |
+| CPU and OS | Intel Core i7-13650HX · Windows x64 |
+| Runtime | .NET 10.0.9 · Workstation GC · tiered compilation disabled |
+| Workload | 2,048 warmups and 20,000 measured replies per round |
+| Implementation | Generated `session.Echo().RoundTripAsync(id)` service call |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/benchmarks/tcp-echo-dark.svg">
+  <img alt="Median TCP echo throughput and P99 latency at 1 and 32 in-flight requests" src="docs/assets/benchmarks/tcp-echo-light.svg" width="100%">
+</picture>
+
+[Raw runs and methodology](benchmarks/LuminNet.RpcBenchmark/README.md) · [BenchmarkDotNet and Gate RTT](benchmarks/LuminNet.Benchmark/README.md)
+
+## 📚 Documentation
+
+| | Guide | Topics |
+| :---: | --- | --- |
+| 🚀 | [Getting started](docs/getting-started.md) | Candidate install, source build, and the TCP and KCP examples |
+| 🧭 | [Architecture](docs/architecture.md) | Dispatch, framing, forwarding, and object lifetimes |
+| 📡 | [Wire protocol](docs/protocol.md) | v2 header, opcodes, and migration |
+| 🧰 | [Diagnostics and code fixes](docs/diagnostics.md) | LUMIN001–LUMIN016 and IDE actions |
+| 🛡️ | [Security](SECURITY.md) | Deployment boundaries, default limits, and private reporting |
+| 🧪 | [Validation](docs/validation.md) · [Fuzzing](docs/fuzzing.md) | CI, coverage, and corpus replay |
+| 📁 | [Repository layout](docs/repository-layout.md) | Solution folders, build properties, and project roles |
+| 📦 | [Releasing](docs/releasing.md) · [Changelog](CHANGELOG.md) | Candidate validation and trusted publishing |
+
+## 🧩 Packages
+
+| Package | Role |
+| --- | --- |
+| `LuminNet` | Runtime and the KCP companion assembly. This is the only LuminNet package a forwarding-only Gate needs. |
+| `LuminNet.Generator` | Protocol source generator and Roslyn IDE fixes. |
+
+## 🤝 Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build, test, and contribution instructions.
+
+## 💖 Acknowledgements
+
+LuminNet uses [LuminPack](https://github.com/TheLight-233/LuminPack) for serialization, [LuminTask](https://github.com/TheLight-233/LuminTask) for async operations, and [LuminKcp](https://github.com/TheLight-233/LuminKcp) for KCP. [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+## 📄 License
+
+[MIT](LICENSE)

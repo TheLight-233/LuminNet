@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: nuget
+    directories:
+      - /src/*
+      - /tests/*
+      - /samples/*
+      - /benchmarks/LuminNet.Benchmark
+      - /benchmarks/LuminNet.RpcBenchmark/Lumin
+    schedule:
+      interval: weekly
+    groups:
+      test-tooling:
+        patterns: [Microsoft.NET.Test.Sdk, xunit*, coverlet*]

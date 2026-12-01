@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Shared/Xunit.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../samples/LuminNet.Samples.Shared/LuminNet.Samples.Shared.csproj" />
+    <ProjectReference Include="../../src/LuminNet.Core/LuminNet.Core.csproj" />
+    <ProjectReference Include="../../src/LuminNet.Generator/LuminNet.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <PackageReference Include="LuminPack" Version="[$(LuminPackVersion)]" />
+  </ItemGroup>
+</Project>

@@ -1,37 +1,38 @@
 using LuminNet.Attribute;
 using LuminPack.Attribute;
 
+namespace Samples.Legacy;
+
 [LuminPackable]
-[LuminNetMessage]
+[LuminNetMessage("Server")]
 [LuminNetRpc(typeof(Response), "Server")]
 [LuminNetRpc(typeof(Response2))]
-public class Request
+public partial class Request
 {
     public int ID;
 }
 
 [LuminPackable]
-public class Response
+public partial class Response
 {
     public int ID;
 }
 
 [LuminPackable]
-public class Response2
+public partial class Response2
 {
     public int ID;
 }
 
 [LuminPackable]
 [LuminNetRpc(typeof(ResponseStruct), "Server")]
-public struct RequestStruct
+public partial struct RequestStruct
 {
     public int ID;
 }
 
 [LuminPackable]
-public struct ResponseStruct
+public partial struct ResponseStruct
 {
     public int ID;
 }
-

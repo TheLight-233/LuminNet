@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "SharpFuzz": {
+        "type": "Direct",
+        "requested": "[2.3.0, )",
+        "resolved": "2.3.0",
+        "contentHash": "5f11toR82RVCIBTr5XuuauJgesGVXIAO6vBCvLThNbrcer9NN6qB2HCA/Q122BvH2qRPsLx14O6QVtCbgRQhog==",
+        "dependencies": {
+          "SharpFuzz.Common": "2.2.0",
+          "dnlib": "4.4.0"
+        }
+      },
+      "dnlib": {
+        "type": "Transitive",
+        "resolved": "4.4.0",
+        "contentHash": "cKHI720q+zfEEvzklWVGt6B0TH3AibAyJbpUJl4U6KvTP13tycfnqJpkGHRZ/oQ45BTIoIxIwltHIJVDN+iCqQ=="
+      },
+      "LuminPack": {
+        "type": "Transitive",
+        "resolved": "2.0.0-rc.2",
+        "contentHash": "2AZkp+dgrqw+QkNCVtjjmdll1l31D2cV4cvvky77o9nH/QIA44NyogplwpsHTNU+ucXcFWtejs/VvN7wRr/DEg=="
+      },
+      "LuminTask": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "m7ZfA3UPExqeVbfkwsDdRUk1+ZgQrWGUl7tO2dLJkgfBa30d6HUdin4J5+2IbVHKtQSBCDK3/Z+CCU9W0gMFbg=="
+      },
+      "SharpFuzz.Common": {
+        "type": "Transitive",
+        "resolved": "2.2.0",
+        "contentHash": "biITWpwnMR7HUp43lAGU97DWq/4LfyXqqhuOK0Z4IuRP97KjQMOe/GKq3wE1KY21gNrc7OPO9HbAtQUvMKTImA=="
+      },
+      "LuminNet": {
+        "type": "Project",
+        "dependencies": {
+          "LuminPack": "[2.0.0-rc.2, 2.0.0-rc.2]",
+          "LuminTask": "[1.0.7, )"
+        }
+      }
+    }
+  }
+}
