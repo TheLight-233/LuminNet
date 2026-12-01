@@ -18,6 +18,7 @@
 **English** · [简体中文](docs/README.cn.md)
 
 [Quick Start](#-quick-start) ·
+[.NET Features](#-net-features) ·
 [A Quick Tour](#-a-quick-tour) ·
 [Documentation](#-documentation) ·
 [Benchmarks](#-benchmarks) ·
@@ -31,9 +32,56 @@
 
 ## 🌟 .NET features
 
-- **Typed messages and RPCs.** The compiler generates client calls and server dispatch from shared C# types. It reports mismatched handlers and duplicate routes at their declarations.
-- **Buffer reuse.** Fixed-width struct protocols support allocation-free hot paths after warmup. Generated codecs can append directly to a caller-owned LuminPack buffer.
-- **Connection management.** Sessions support heartbeats, RPC timeouts and queue limits. A Gate can authorize each forwarding alias.
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⚡ Generated RPC
+
+Roslyn generates typed request and response methods, receive dispatch, and calls to LuminPack codecs. Compile-time diagnostics identify overlapping routes and invalid handler declarations.
+
+</td>
+<td width="50%" valign="top">
+
+### ♻️ Reusable receive objects
+
+Decode replies into an existing object and let eligible handlers reuse request and response instances. The protocol guide describes object ownership and reuse boundaries.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🌐 Three transports
+
+TCP, binary WebSocket, and KCP share the same frame format. Handlers use the same generated API for each transport.
+
+</td>
+<td valign="top">
+
+### 🔗 Gate routing
+
+A forwarding-only Gate reads frame metadata, maps RPC IDs, and relays the payload. Applications can authorize routes by session and alias.
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+### 🛡️ Bounded queues
+
+Per-session limits cover pending RPCs, waiting handler buffers, and queued plaintext TCP writes. Heartbeats and response timeouts help manage connection lifetimes.
+
+</td>
+<td valign="top">
+
+### 🧰 IDE support
+
+The generator reports declaration errors at their source. Compatible IDEs offer code fixes for partial types, static handlers, and visibility.
+
+</td>
+</tr>
+</table>
 
 ## 📦 Installation
 
