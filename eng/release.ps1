@@ -64,7 +64,7 @@ $destination = [IO.Path]::GetFullPath($Output)
 $packages = Join-Path $destination 'packages'
 $manifestPath = Join-Path $destination 'release-manifest.json'
 $ids = @('LuminNet', 'LuminNet.Generator')
-$frameworks = @('net8.0', 'net9.0', 'net10.0', 'netstandard2.1')
+$frameworks = @('net8.0', 'net9.0', 'net10.0', 'net11.0', 'netstandard2.1')
 
 Push-Location (Split-Path -Parent $PSScriptRoot)
 try {
@@ -153,7 +153,7 @@ try {
         foreach ($tfm in $frameworks | Where-Object { $_ -ne 'netstandard2.1' }) {
             Invoke-DotNet "bin/Release/$tfm/LuminNet.Tests.PackageConsumer.dll"
         }
-        $diagnosticBuild = & dotnet build -c Release --no-restore -f net10.0 '-p:DefineConstants=VERIFY_DIAGNOSTIC' @consumerOptions
+        $diagnosticBuild = & dotnet build -c Release --no-restore -f net11.0 '-p:DefineConstants=VERIFY_DIAGNOSTIC' @consumerOptions
         if ($LASTEXITCODE -eq 0 -or !($diagnosticBuild -match '\bLUMIN003\b')) {
             throw "Installed generator did not report LUMIN003 on the negative fixture.$([Environment]::NewLine)$diagnosticBuild"
         }

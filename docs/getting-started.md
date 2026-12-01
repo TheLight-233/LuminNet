@@ -4,7 +4,7 @@
 
 ## Build from source / 从源码构建
 
-Install the .NET 10 SDK and run these commands from the repository root. 从仓库根目录执行锁定还原、Release 构建与测试。
+Install the .NET 11 SDK and run these commands from the repository root. 从仓库根目录执行锁定还原、Release 构建与测试。
 
 ```bash
 dotnet restore LuminNet.sln --locked-mode

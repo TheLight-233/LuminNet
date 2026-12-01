@@ -2,6 +2,7 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
   - package-ecosystem: nuget
@@ -11,6 +12,7 @@ updates:
       - /samples/*
       - /benchmarks/LuminNet.Benchmark
       - /benchmarks/LuminNet.RpcBenchmark/Lumin
+    open-pull-requests-limit: 0
     schedule:
       interval: weekly
     groups:

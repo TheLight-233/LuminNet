@@ -1,6 +1,6 @@
 # 贡献指南
 
-从仓库根目录使用 .NET 10 SDK。以下命令覆盖生产库、生成器、CodeFix、示例、fuzz 和微基准项目的构建。
+从仓库根目录使用 .NET 11 SDK。以下命令覆盖生产库、生成器、CodeFix、示例、fuzz 和微基准项目的构建。
 
 ```bash
 dotnet restore LuminNet.sln --locked-mode

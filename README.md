@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/github/license/TheLight-233/LuminNet?style=flat-square&label=License)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/TheLight-233/LuminNet?style=flat-square&logo=github&label=Stars)](https://github.com/TheLight-233/LuminNet/stargazers)
 
-![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![.NET Standard](https://img.shields.io/badge/.NET%20Standard-2.1-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 
 **English** · [简体中文](docs/README.cn.md)
@@ -98,7 +98,7 @@ Add the candidate directory as a NuGet source. Projects with protocol models or 
 </ItemGroup>
 ```
 
-The runtime targets `net8.0`, `net9.0`, `net10.0`, and `netstandard2.1`. Use the .NET 10 SDK to build the repository.
+The runtime targets `net8.0`, `net9.0`, `net10.0`, `net11.0`, and `netstandard2.1`. Use the .NET 11 SDK to build the repository.
 
 ## 🚀 Quick Start
 

@@ -2,7 +2,7 @@
 
 ## 本地验证
 
-安装 .NET 10 SDK、.NET 8/9/10 运行时与 PowerShell 7。命令会创建指定目录，重新构建并验证两份包及其符号包。
+安装 .NET 11 SDK、.NET 8/9/10/11 运行时与 PowerShell 7。命令会创建指定目录，重新构建并验证两份包及其符号包。
 
 ```powershell
 pwsh -File eng/release.ps1 -Output artifacts/release-candidate

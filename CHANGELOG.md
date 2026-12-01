@@ -11,6 +11,7 @@
 
 ### 构建与发行
 
+- 增加 .NET 11 原生目标，在 .NET 10 和 11 上运行传输测试，并用 .NET 11 独立项目验证生成器与 NuGet 包。
 - 发布独立的运行时包及生成器包，包含 KCP 伴随程序集、IDE CodeFix、Portable PDB 和 Source Link。
 - 加入跨系统测试、覆盖率、确定性 fuzz、libFuzzer、结构化基准输出和候选包外部消费验证。
 

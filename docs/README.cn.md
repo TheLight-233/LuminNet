@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/github/license/TheLight-233/LuminNet?style=flat-square&label=License)](../LICENSE)
 [![Stars](https://img.shields.io/github/stars/TheLight-233/LuminNet?style=flat-square&logo=github&label=Stars)](https://github.com/TheLight-233/LuminNet/stargazers)
 
-![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010-512BD4?style=flat-square&logo=dotnet&logoColor=white)
+![.NET](https://img.shields.io/badge/.NET-8%20%7C%209%20%7C%2010%20%7C%2011-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 ![.NET Standard](https://img.shields.io/badge/.NET%20Standard-2.1-512BD4?style=flat-square&logo=dotnet&logoColor=white)
 
 [English](../README.md) · **简体中文**
@@ -98,7 +98,7 @@ TCP、二进制 WebSocket 和 KCP 共用同一套帧格式，业务处理器使�
 </ItemGroup>
 ```
 
-运行库提供 `net8.0`、`net9.0`、`net10.0` 和 `netstandard2.1` 资产。本仓库使用 .NET 10 SDK 构建。
+运行库提供 `net8.0`、`net9.0`、`net10.0`、`net11.0` 和 `netstandard2.1` 资产。本仓库使用 .NET 11 SDK 构建。
 
 ## 🚀 快速开始
 
