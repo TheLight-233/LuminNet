@@ -11,14 +11,32 @@
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <IsAnalyzer>true</IsAnalyzer>
         <IsRoslynComponent>true</IsRoslynComponent>
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+        <DevelopmentDependency>true</DevelopmentDependency>
+        <PackageReadmeFile>NuGet.Generator.md</PackageReadmeFile>
+        <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeCompilerToolsInPackage</TargetsForTfmSpecificContentInPackage>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" PrivateAssets="all"/>
+        <Compile Include="../Shared/ProtocolHash.cs" Link="ProtocolHash.cs" />
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="$(LuminNetRoslynVersion)" PrivateAssets="all"/>
+        <ProjectReference Include="../LuminNet.CodeFixes/LuminNet.CodeFixes.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+        <None Include="../../docs/NuGet.Generator.md" Pack="true" PackagePath="/" />
     </ItemGroup>
 
-    <ItemGroup>
-        <Compile Remove="Comparer.cs" />
-    </ItemGroup>
+    <Target Name="IncludeCompilerToolsInPackage">
+        <MSBuild Projects="../LuminNet.CodeFixes/LuminNet.CodeFixes.csproj"
+                 Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="TargetFramework">
+            <Output TaskParameter="TargetOutputs" ItemName="CodeFixAssembly" />
+        </MSBuild>
+        <ItemGroup>
+            <TfmSpecificPackageFile Include="$(TargetPath);@(CodeFixAssembly)" PackagePath="analyzers/dotnet/cs/" />
+            <TfmSpecificPackageFile Include="$(TargetDir)$(TargetName).pdb;@(CodeFixAssembly->'%(RootDir)%(Directory)%(Filename).pdb')"
+                                    PackagePath="analyzers/dotnet/cs/" BuildAction="None" />
+        </ItemGroup>
+    </Target>
 
 </Project>

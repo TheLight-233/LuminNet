@@ -1,0 +1,16 @@
+[
+  {
+    "round": 1,
+    "framework": "LuminNet",
+    "count": 500000,
+    "lanes": 32,
+    "rpc_s": 25492.0,
+    "p50_us": 482.0,
+    "p99_us": 999.7,
+    "client_bytes": 17712,
+    "server_bytes": 22280,
+    "client_gen0": 0,
+    "server_gen0": 0,
+    "mode": "continuous-batched-window"
+  }
+]

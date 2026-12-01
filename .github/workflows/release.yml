@@ -1,0 +1,121 @@
+name: NuGet release
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      candidate_version:
+        description: Candidate version to validate, with no publishing
+        type: string
+      baseline_version:
+        description: Previously published LuminNet version for API compatibility
+        type: string
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.candidate.outputs.version }}
+      commit: ${{ steps.candidate.outputs.commit }}
+      artifact-id: ${{ steps.artifact.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+      - name: Pack, validate and install from a standalone consumer
+        id: candidate
+        shell: pwsh
+        env:
+          CANDIDATE_VERSION: ${{ inputs.candidate_version }}
+          BASELINE_VERSION: ${{ inputs.baseline_version || vars.NUGET_BASELINE_VERSION }}
+        run: |
+          $arguments = @{ Output = "$env:RUNNER_TEMP/release"; BaselineVersion = $env:BASELINE_VERSION }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_EVENT_NAME -eq 'push') {
+            git merge-base --is-ancestor HEAD origin/main
+            if ($LASTEXITCODE -ne 0) { throw 'The release tag must point to a commit reachable from main.' }
+            $arguments.Version = $env:GITHUB_REF_NAME.Substring(1)
+            $arguments.RequireClean = $true
+          } elseif ($env:CANDIDATE_VERSION) {
+            $arguments.Version = $env:CANDIDATE_VERSION
+          }
+          ./eng/release.ps1 @arguments
+          $manifest = Get-Content -Raw "$env:RUNNER_TEMP/release/release-manifest.json" | ConvertFrom-Json
+          "version=$($manifest.version)" >> $env:GITHUB_OUTPUT
+          "commit=$($manifest.commit)" >> $env:GITHUB_OUTPUT
+      - id: artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: release-candidate-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/release/packages/
+            ${{ runner.temp }}/release/SHA256SUMS
+            ${{ runner.temp }}/release/release-manifest.json
+          if-no-files-found: error
+
+  publish:
+    needs: validate
+    if: github.repository == 'TheLight-233/LuminNet' && github.event_name == 'push' && !github.event.deleted && github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: nuget
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      COMMIT: ${{ needs.validate.outputs.commit }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          artifact-ids: ${{ needs.validate.outputs.artifact-id }}
+          path: candidate
+          merge-multiple: true
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Verify the exact tested artifact
+        shell: bash
+        working-directory: candidate
+        run: |
+          test "$GITHUB_REF_NAME" = "v$VERSION"
+          jq -e --arg version "$VERSION" --arg commit "$COMMIT" \
+            '.version == $version and .commit == $commit and .dirty == false and .installationChecked and .sourceLinkChecked and (.sha256 | length == 4)' \
+            release-manifest.json
+          for id in LuminNet LuminNet.Generator; do
+            for ext in nupkg snupkg; do
+              file="$id.$VERSION.$ext"
+              digest="$(jq -er --arg file "$file" '.sha256[$file] | select(test("^[0-9a-f]{64}$"))' release-manifest.json)"
+              printf '%s  %s\n' "$digest" "packages/$file" | sha256sum --strict --check
+            done
+          done
+      - name: Request short-lived NuGet credentials
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        id: nuget
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish packages and symbols
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
+        run: |
+          source=https://api.nuget.org/v3/index.json
+          for id in LuminNet LuminNet.Generator; do
+            dotnet nuget push "candidate/packages/$id.$VERSION.nupkg" --source "$source" --api-key "$NUGET_API_KEY" --no-symbols --skip-duplicate
+            dotnet nuget push "candidate/packages/$id.$VERSION.snupkg" --source "$source" --symbol-api-key "$NUGET_API_KEY" --skip-duplicate
+          done

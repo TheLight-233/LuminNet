@@ -1,0 +1,20 @@
+[
+  {
+    "routes": 8,
+    "timing": "routes=8 ns/op=12.4 allocated=0",
+    "native_bytes": 3211,
+    "prologue": "push     rbp\npush     rdi\npush     rsi\npush     rbx\nsub      rsp, 392\nlea      rbp, [rsp+0x1A0]\nvxorps   xmm4, xmm4, xmm4\nvmovdqa  xmmword ptr [rbp-0x180], xmm4\nmov      rax, -336\nvmovdqa  xmmword ptr [rbp+rax-0x20], xmm4\nvmovdqa  xmmword ptr [rbp+rax-0x10], xmm4\nvmovdqa  xmmword ptr [rax+rbp], xmm4\nadd      rax, 48\njne      SHORT  -5 instr\nmov      qword ptr [rbp-0x20], rax\nmov      ebx, edx"
+  },
+  {
+    "routes": 128,
+    "timing": "routes=128 ns/op=136.8 allocated=0",
+    "native_bytes": 23739,
+    "prologue": "push     rbp\npush     r14\npush     rdi\npush     rsi\npush     rbx\nlea      r11, [rsp-0x3A20]\ncall     CORINFO_HELP_STACK_PROBE\nmov      rsp, r11\nlea      rbp, [rsp+0x3A40]\nvxorps   xmm4, xmm4, xmm4\nvmovdqa  xmmword ptr [rbp-0x3A20], xmm4\nmov      rax, -0x39F0\nvmovdqa  xmmword ptr [rbp+rax-0x20], xmm4\nvmovdqa  xmmword ptr [rbp+rax-0x10], xmm4\nvmovdqa  xmmword ptr [rax+rbp], xmm4\nadd      rax, 48\njne      SHORT  -5 instr\nmov      rbx, rcx\nmov      esi, edx"
+  },
+  {
+    "routes": 1024,
+    "timing": "routes=1024 ns/op=2227.4 allocated=0",
+    "native_bytes": 133209,
+    "prologue": "push     rbp\nlea      r11, [rsp-0x24220]\ncall     CORINFO_HELP_STACK_PROBE\nmov      rsp, r11\nlea      rbp, [rsp+0x24220]\nxor      eax, eax\nmov      qword ptr [rbp-0x24058], rax\nvxorps   xmm4, xmm4, xmm4\nvmovdqa  xmmword ptr [rbp-0x24050], xmm4\nvmovdqa  xmmword ptr [rbp-0x24040], xmm4\nmov      rax, -0x24030\nvmovdqa  xmmword ptr [rax+rbp], xmm4\nvmovdqa  xmmword ptr [rbp+rax+0x10], xmm4\nvmovdqa  xmmword ptr [rbp+rax+0x20], xmm4\nadd      rax, 48\njne      SHORT  -5 instr\nmov      gword ptr [rbp+0x10], rcx\nmov      dword ptr [rbp+0x18], edx\nmov      dword ptr [rbp+0x20], r8d\nmov      bword ptr [rbp+0x28], r9"
+  }
+]

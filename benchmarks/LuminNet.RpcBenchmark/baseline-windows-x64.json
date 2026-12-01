@@ -1,0 +1,75 @@
+[
+  {
+    "round": 1,
+    "framework": "LuminNet-before",
+    "count": 20000,
+    "lanes": 1,
+    "rpc_s": 8561,
+    "p50_us": 100.8,
+    "p99_us": 271.1,
+    "client_bytes": 14531728,
+    "server_bytes": 10253184,
+    "client_gen0": 1,
+    "server_gen0": 0
+  },
+  {
+    "round": 1,
+    "framework": "LuminNet-before",
+    "count": 20000,
+    "lanes": 32,
+    "rpc_s": 24434,
+    "p50_us": 1285.9,
+    "p99_us": 2108.4,
+    "client_bytes": 30073920,
+    "server_bytes": 2930160,
+    "client_gen0": 2,
+    "server_gen0": 0
+  },
+  {
+    "round": 2,
+    "framework": "LuminNet-before",
+    "count": 20000,
+    "lanes": 1,
+    "rpc_s": 8006,
+    "p50_us": 113.6,
+    "p99_us": 262.7,
+    "client_bytes": 14388112,
+    "server_bytes": 10269624,
+    "client_gen0": 1,
+    "server_gen0": 0
+  },
+  {
+    "round": 2,
+    "framework": "LuminNet-before",
+    "count": 20000,
+    "lanes": 32,
+    "rpc_s": 25500,
+    "p50_us": 1201.6,
+    "p99_us": 2147.4,
+    "client_bytes": 30455296,
+    "server_bytes": 2783528,
+    "client_gen0": 3,
+    "server_gen0": 0
+  },
+  {
+    "round": 3,
+    "framework": "LuminNet-before",
+    "count": 20000,
+    "lanes": 1,
+    "rpc_s": 8442,
+    "p50_us": 101.4,
+    "p99_us": 255.8,
+    "client_bytes": 14387104,
+    "server_bytes": 10249816,
+    "client_gen0": 1,
+    "server_gen0": 0
+  },
+  {
+    "round": 3,
+    "framework": "LuminNet-before",
+    "count": 20000,
+    "lanes": 32,
+    "status": "timeout",
+    "timeout_s": 200
+  }
+]

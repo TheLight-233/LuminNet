@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <LuminNetReleaseVersion>2.0.0-rc.1</LuminNetReleaseVersion>
+    <LuminPackVersion>2.0.0-rc.2</LuminPackVersion>
+    <LuminNetRoslynVersion>4.3.0</LuminNetRoslynVersion>
+  </PropertyGroup>
+</Project>

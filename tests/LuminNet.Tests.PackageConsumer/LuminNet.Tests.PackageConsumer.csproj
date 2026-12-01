@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType Condition="'$(TargetFramework)' != 'netstandard2.1'">Exe</OutputType>
+    <TargetFrameworks>net8.0;net9.0;net10.0;netstandard2.1</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>13</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseCandidatePackages)' == 'true'">
+    <PackageReference Include="LuminNet" Version="[$(CandidateVersion)]" />
+    <PackageReference Include="LuminNet.Generator" Version="[$(CandidateVersion)]" PrivateAssets="all" />
+    <PackageReference Include="LuminPack" Version="[$(SerializerVersion)]" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseCandidatePackages)' != 'true'">
+    <ProjectReference Include="../../src/LuminNet.Core/LuminNet.Core.csproj" />
+    <ProjectReference Include="../../src/LuminNet.Generator/LuminNet.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <PackageReference Include="LuminPack" Version="[$(LuminPackVersion)]" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.1'">
+    <Compile Remove="Program.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'netstandard2.1'">
+    <Compile Remove="StandardApi.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,44 @@
+[
+  {
+    "round": 1,
+    "framework": "LuminNet",
+    "count": 50000,
+    "lanes": 1,
+    "rpc_s": 10493.0,
+    "p50_us": 85.0,
+    "p99_us": 206.5,
+    "client_bytes": 224,
+    "server_bytes": 2192,
+    "client_gen0": 0,
+    "server_gen0": 0,
+    "mode": "continuous-single-lane"
+  },
+  {
+    "round": 2,
+    "framework": "LuminNet",
+    "count": 50000,
+    "lanes": 1,
+    "rpc_s": 11064.0,
+    "p50_us": 84.9,
+    "p99_us": 171.7,
+    "client_bytes": 0,
+    "server_bytes": 0,
+    "client_gen0": 0,
+    "server_gen0": 0,
+    "mode": "continuous-single-lane"
+  },
+  {
+    "round": 3,
+    "framework": "LuminNet",
+    "count": 50000,
+    "lanes": 1,
+    "rpc_s": 11331.0,
+    "p50_us": 83.9,
+    "p99_us": 153.5,
+    "client_bytes": 0,
+    "server_bytes": 0,
+    "client_gen0": 0,
+    "server_gen0": 0,
+    "mode": "continuous-single-lane"
+  }
+]

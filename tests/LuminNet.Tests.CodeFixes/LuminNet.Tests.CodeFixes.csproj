@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Shared/Xunit.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/CompilerTestHost.cs" Link="CompilerTestHost.cs" />
+    <ProjectReference Include="../../src/LuminNet.Core/LuminNet.Core.csproj" />
+    <ProjectReference Include="../../src/LuminNet.Generator/LuminNet.Generator.csproj" />
+    <ProjectReference Include="../../src/LuminNet.CodeFixes/LuminNet.CodeFixes.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="$(LuminNetRoslynVersion)" />
+  </ItemGroup>
+</Project>

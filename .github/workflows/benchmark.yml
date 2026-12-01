@@ -1,0 +1,54 @@
+name: Benchmarks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frame-benchmarks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      BENCHMARK_JOB: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'Short' || 'Dry' }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - run: dotnet restore benchmarks/LuminNet.Benchmark --locked-mode
+      - run: dotnet build benchmarks/LuminNet.Benchmark -c Release --no-restore
+      - name: Run all parameterized frame cases
+        run: dotnet run --project benchmarks/LuminNet.Benchmark -c Release --no-build -- --filter '*FrameBenchmarks*' --job "$BENCHMARK_JOB" --artifacts artifacts/benchmarks
+      - name: Check results and publish the table
+        shell: bash
+        run: |
+          jq -e '.Benchmarks | length == 6 and all(.[]; .Statistics.Mean > 0)' artifacts/benchmarks/results/*-report-full.json
+          cat artifacts/benchmarks/results/*-report-github.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Measure loopback RPC tails
+        if: env.BENCHMARK_JOB == 'Short'
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet run --project benchmarks/LuminNet.Benchmark -c Release --no-build -- --rtt --json artifacts/benchmarks/tcp-rtt.json | tee artifacts/benchmarks/tcp-rtt.txt
+          jq -e '.Measurements | map(.Route) == ["direct", "gate"] and all(.[]; .Samples == 10000 and .P99Microseconds >= .P50Microseconds)' artifacts/benchmarks/tcp-rtt.json
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: benchmark-${{ env.BENCHMARK_JOB }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/benchmarks/
+          if-no-files-found: warn

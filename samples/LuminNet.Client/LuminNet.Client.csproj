@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
@@ -8,11 +8,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\LuminNet.Generator\LuminNet.Generator.csproj" 
-      OutputItemType="Analyzer"/>
-      <ProjectReference Include="..\..\src\LuminNet\LuminNet.csproj" />
-      <Compile Include="..\LuminNet.Samples.Shared\Protocol.cs" Link="Protocol.cs" />
-      <PackageReference Include="LuminPack" Version="1.0.5" />
+      <ProjectReference Include="..\..\src\LuminNet.Core\LuminNet.Core.csproj" />
+      <ProjectReference Include="../LuminNet.Samples.Shared/LuminNet.Samples.Shared.csproj" />
     </ItemGroup>
 
 </Project>

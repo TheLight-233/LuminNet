@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>13</LangVersion>
+        <TargetFrameworks>net10.0;net8.0;net9.0;netstandard2.1</TargetFrameworks>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <NoWarn>$(NoWarn);CS1591;CA2255</NoWarn>
+        <AssemblyName>LuminNet</AssemblyName>
+        <RootNamespace>LuminNet</RootNamespace>
+        <PackageId>LuminNet</PackageId>
+        <Description>Source-generated, high-performance networking and RPC for .NET.</Description>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageTags>dotnet;networking;rpc;tcp;websocket;kcp;source-generator</PackageTags>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <PackageReadmeFile>NuGet.Runtime.md</PackageReadmeFile>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <EnablePackageValidation>true</EnablePackageValidation>
+        <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeKcpRuntimeInPackage</TargetsForTfmSpecificBuildOutput>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Compile Include="../Shared/ProtocolHash.cs" Link="ProtocolHash.cs" />
+        <PackageReference Include="LuminPack" Version="[$(LuminPackVersion)]" ExcludeAssets="analyzers;build;buildTransitive" />
+        <PackageReference Include="LuminTask" Version="1.0.7" />
+        <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.2" />
+        <None Include="../../docs/NuGet.Runtime.md" Pack="true" PackagePath="/" />
+        <None Include="libs/LuminKcp.LICENSE" Pack="true" PackagePath="/licenses/" />
+    </ItemGroup>
+
+    <!-- Protocol assemblies own LuminPack's generated facades. The transport runtime only needs its buffer types. -->
+    <Target Name="ExcludeRuntimeSerializerGenerator" BeforeTargets="CoreCompile">
+      <ItemGroup>
+        <Analyzer Remove="@(Analyzer)" Condition="'%(Analyzer.NuGetPackageId)' == 'LuminPack'" />
+      </ItemGroup>
+    </Target>
+
+    <ItemGroup>
+      <!-- LuminKcp.Core is vendored under libs/ so the build is reproducible and does not
+           depend on a sibling source checkout. Replace with a PackageReference/ProjectReference
+           if/when LuminKcp is published. -->
+      <Reference Include="LuminKcp.Core">
+        <HintPath>libs/LuminKcp.Core.dll</HintPath>
+        <Private>true</Private>
+      </Reference>
+    </ItemGroup>
+
+    <Target Name="IncludeKcpRuntimeInPackage">
+        <ItemGroup>
+            <BuildOutputInPackage Include="$(MSBuildProjectDirectory)/libs/LuminKcp.Core.dll" />
+        </ItemGroup>
+    </Target>
+</Project>
