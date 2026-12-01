@@ -66,7 +66,8 @@ jobs:
         shell: bash
         run: |
           dir="$(mktemp -d)"
-          curl --fail --location --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz --output "$dir/actionlint.tar.gz"
+          url='https://github.com/rhysd/actionlint/releases/download/v1.7.9/actionlint_1.7.9_linux_amd64.tar.gz'
+          curl --fail --location --retry 3 --retry-all-errors "$url?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output "$dir/actionlint.tar.gz"
           echo "233b280d05e100837f4af1433c7b40a5dcb306e3aa68fb4f17f8a7f45a7df7b4  $dir/actionlint.tar.gz" | sha256sum --check
           tar -xzf "$dir/actionlint.tar.gz" -C "$dir" actionlint
           "$dir/actionlint" -color
