@@ -54,11 +54,41 @@
 
 ## 🚀 快速开始
 
-入门指南提供可直接运行的 TCP 示例，以及独立的 KCP 服务端、Gate 和客户端。[入门指南](getting-started.md) · [AI 编程技能](../skills/luminnet/SKILL.md)
+使用 AI 编写业务代码时，可以把 `skills/luminnet` 目录复制到助手的技能目录。指南提供协议、静态处理器、客户端调用和 Gate 路由的写法。[LuminNet skill](../skills/luminnet/SKILL.md)
+
+同一个 `Request` 可以单向发送，也可以作为 RPC 等待 `Response`。下面的完整 `Program.cs` 各发一次，输出 `322` 和 `2000`。
+
+```csharp
+using System;
+using LuminNet;
+using LuminNet.Enum;
+using LuminNet.Generated;
+
+try
+{
+    LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 9000, RpcHandlers.All);
+    using var session = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 9000);
+    await session.SendRequest(322);
+    var request = new Request { ID = 1000 };
+    Response response = await session.SendRpc(request);
+    Console.WriteLine(response.ID); // 2000
+}
+finally { LuminNetwork.Shutdown(); }
+
+public class Request : IMessage, IRpc<Response> { public int ID; }
+public class Response { public int ID; }
+
+public static class RequestHandler
+{
+    public static void LogRequest(Request message) => Console.WriteLine(message.ID);
+    public static void Query(Request request, Response response) => response.ID = request.ID + 1000;
+}
+```
 
 ## 🧭 功能速览
 
-### 定义共享协议和服务端方法
+<details>
+<summary><b>📡 定义共享协议和服务端方法</b></summary>
 
 `IMessage` 支持单向发送，`IRpc<Response>` 指定 RPC 回包类型。两个协议类型放在共享项目，处理方法放在服务端。
 
@@ -73,7 +103,10 @@ public static class RequestHandler
 }
 ```
 
-### 直接传字段，也可以传请求对象
+</details>
+
+<details>
+<summary><b>📨 直接传字段，也可以传请求对象</b></summary>
 
 在已连接的会话上，单向发送等待本地写出，RPC 等待服务端回包。
 
@@ -92,7 +125,10 @@ Response response = await session.SendRpc(request);
 Console.WriteLine(response.ID); // 1007
 ```
 
-### 通过 Gate 转发
+</details>
+
+<details>
+<summary><b>🔗 通过 Gate 转发</b></summary>
 
 Gate 用 `Server` 作为后端连接的别名，然后监听客户端连接。
 
@@ -110,7 +146,10 @@ using var gate = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1
 Response response = await gate.RequestAsync(1000, route: "Server");
 ```
 
-### 向已有缓冲区追加 payload
+</details>
+
+<details>
+<summary><b>✍️ 向已有缓冲区追加 payload</b></summary>
 
 写入方法返回追加的字节数。用写入前的位置和返回长度，就能单独读回这一条请求。
 
@@ -122,7 +161,10 @@ int length = RequestRpcProtocol.WriteRequest(writer, in request);
 Request decoded = RequestRpcProtocol.ReadRequest(writer.GetSpan().Slice(start, length));
 ```
 
-### 在特性协议中复用回包
+</details>
+
+<details>
+<summary><b>♻️ 在特性协议中复用回包</b></summary>
 
 每个在途 RPC 使用自己的目标对象。下面的 Echo 协议会把回包读入已有对象，并复用它的字节数组。[Echo 协议示例](../tests/LuminNet.Tests/ProtocolTests.cs)
 
@@ -131,6 +173,8 @@ var request = new Echo { Id = 7, Data = new byte[128] };
 var destination = new EchoReply { Data = new byte[128] };
 EchoReply reply = await session.SendEchoForEchoReply(request, destination);
 ```
+
+</details>
 
 ## 📊 基准测试
 

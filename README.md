@@ -54,11 +54,41 @@ The runtime targets `net8.0`, `net9.0`, `net10.0`, and `netstandard2.1`. Use the
 
 ## 🚀 Quick Start
 
-Start with the runnable TCP example or run the three KCP sample programs. [Getting started](docs/getting-started.md) · [AI coding skill](skills/luminnet/SKILL.md)
+For AI coding assistants, copy the `skills/luminnet` folder into your assistant’s skill directory. It covers writing protocols, binding static handlers and using generated client and Gate APIs. [LuminNet skill](skills/luminnet/SKILL.md)
+
+A shared `Request` can be sent as a one-way message or as an RPC returning `Response`. This complete `Program.cs` sends one of each and prints `322` and `2000`.
+
+```csharp
+using System;
+using LuminNet;
+using LuminNet.Enum;
+using LuminNet.Generated;
+
+try
+{
+    LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 9000, RpcHandlers.All);
+    using var session = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 9000);
+    await session.SendRequest(322);
+    var request = new Request { ID = 1000 };
+    Response response = await session.SendRpc(request);
+    Console.WriteLine(response.ID); // 2000
+}
+finally { LuminNetwork.Shutdown(); }
+
+public class Request : IMessage, IRpc<Response> { public int ID; }
+public class Response { public int ID; }
+
+public static class RequestHandler
+{
+    public static void LogRequest(Request message) => Console.WriteLine(message.ID);
+    public static void Query(Request request, Response response) => response.ID = request.ID + 1000;
+}
+```
 
 ## 🧭 A Quick Tour
 
-### Define the shared protocol and the server methods
+<details>
+<summary><b>📡 Define the shared protocol and the server methods</b></summary>
 
 `IMessage` enables one-way sends. `IRpc<Response>` pairs the request with its reply. Put the two models in the shared project and the handler in the server project.
 
@@ -73,7 +103,10 @@ public static class RequestHandler
 }
 ```
 
-### Send fields or a request instance
+</details>
+
+<details>
+<summary><b>📨 Send fields or a request instance</b></summary>
 
 On a connected session, a one-way send completes after the local write. An RPC completes when the reply arrives.
 
@@ -92,7 +125,10 @@ Response response = await session.SendRpc(request);
 Console.WriteLine(response.ID); // 1007
 ```
 
-### Forward through a Gate
+</details>
+
+<details>
+<summary><b>🔗 Forward through a Gate</b></summary>
 
 On the Gate, connect the backend under the alias `Server` and listen for clients.
 
@@ -110,7 +146,10 @@ using var gate = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1
 Response response = await gate.RequestAsync(1000, route: "Server");
 ```
 
-### Append a payload to an existing buffer
+</details>
+
+<details>
+<summary><b>✍️ Append a payload to an existing buffer</b></summary>
 
 The generated writer returns the number of payload bytes appended. Use the offset and length to read back just that request.
 
@@ -122,7 +161,10 @@ int length = RequestRpcProtocol.WriteRequest(writer, in request);
 Request decoded = RequestRpcProtocol.ReadRequest(writer.GetSpan().Slice(start, length));
 ```
 
-### Reuse a reply in an attribute-based protocol
+</details>
+
+<details>
+<summary><b>♻️ Reuse a reply in an attribute-based protocol</b></summary>
 
 Give each in-flight RPC its own destination. The attribute-based Echo example decodes into the supplied object and reuses its byte array. [Echo protocol](tests/LuminNet.Tests/ProtocolTests.cs)
 
@@ -131,6 +173,8 @@ var request = new Echo { Id = 7, Data = new byte[128] };
 var destination = new EchoReply { Data = new byte[128] };
 EchoReply reply = await session.SendEchoForEchoReply(request, destination);
 ```
+
+</details>
 
 ## 📊 Benchmarks
 

@@ -30,36 +30,7 @@ Download the packages from a validated workflow run or use the local release scr
 
 ## Run the examples / 运行示例
 
-The following complete `Program.cs` starts a TCP listener and a client in the same process. 下面的完整示例可以直接作为 `Program.cs` 运行。发送一次单向消息后，客户端等待 RPC 回包。
-
-```csharp
-using System;
-using LuminNet;
-using LuminNet.Enum;
-using LuminNet.Generated;
-
-try
-{
-    LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 9000, RpcHandlers.All);
-    using var session = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 9000);
-    await session.SendRequest(322);
-    var request = new Request { ID = 1000 };
-    Response response = await session.SendRpc(request);
-    Console.WriteLine(response.ID); // 2000
-}
-finally { LuminNetwork.Shutdown(); }
-
-public class Request : IMessage, IRpc<Response> { public int ID; }
-public class Response { public int ID; }
-
-public static class RequestHandler
-{
-    public static void LogRequest(Request message) => Console.WriteLine(message.ID);
-    public static void Query(Request request, Response response) => response.ID = request.ID + 1000;
-}
-```
-
-For the separate KCP examples, start the server, Gate and client in three terminals in that order. 要运行独立的 KCP 示例，在三个终端按以下顺序启动。服务端监听回环端口 7777，Gate 监听 8080。
+The README's TCP sample is a complete `Program.cs`. The separate KCP examples start the server, Gate, and client in that order. Run them in three terminals. The server listens on loopback port 7777 and the Gate listens on port 8080. README 的 TCP 示例可直接运行。KCP 示例请在三个终端按以下顺序启动，服务端监听回环端口 7777，Gate 监听 8080。
 
 ```bash
 dotnet run --project samples/LuminNet.Server/LuminNet.Server.csproj
