@@ -18,7 +18,7 @@
 **English** · [简体中文](docs/README.cn.md)
 
 [Quick Start](#-quick-start) ·
-[.NET Features](#-net-features) ·
+[A Quick Tour](#-a-quick-tour) ·
 [Documentation](#-documentation) ·
 [Benchmarks](#-benchmarks) ·
 [Packages](#-packages)
@@ -27,66 +27,13 @@
 
 ---
 
-**LuminNet** is a networking library for real-time applications, game servers, and gateways. Declare each request once and use its generated client method on any transport. A Gate forwards encoded payloads by session alias and correlates replies across connections. [Wire protocol](docs/protocol.md)
-
-| Transport | Typical use |
-| --- | --- |
-| TCP | Stream-oriented server and gateway connections |
-| WebSocket | Binary messages through WebSocket infrastructure |
-| KCP | Reliable transport over UDP |
+**LuminNet** is a .NET networking library for real-time applications and game servers. Define a request once, write a static server method, and call it over TCP, binary WebSocket or KCP. A Gate can relay the same request to a named backend.
 
 ## 🌟 .NET features
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ⚡ Generated RPC
-
-Roslyn generates typed request and response methods, receive dispatch, and calls to LuminPack codecs. Compile-time diagnostics identify overlapping routes and invalid handler declarations.
-
-</td>
-<td width="50%" valign="top">
-
-### ♻️ Reusable receive objects
-
-Decode replies into an existing object and let eligible handlers reuse request and response instances. The protocol guide describes object ownership and reuse boundaries.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🌐 Three transports
-
-TCP, binary WebSocket, and KCP share the same frame format. Handlers use the same generated API for each transport.
-
-</td>
-<td valign="top">
-
-### 🔗 Gate routing
-
-A forwarding-only Gate reads frame metadata, maps RPC IDs, and relays the payload. Applications can authorize routes by session and alias.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🛡️ Bounded queues
-
-Per-session limits cover pending RPCs, waiting handler buffers, and queued plaintext TCP writes. Heartbeats and response timeouts help manage connection lifetimes.
-
-</td>
-<td valign="top">
-
-### 🧰 IDE support
-
-The generator reports declaration errors at their source. Compatible IDEs offer code fixes for partial types, static handlers, and visibility.
-
-</td>
-</tr>
-</table>
+- **Typed messages and RPCs.** The compiler generates client calls and server dispatch from shared C# types. It reports mismatched handlers and duplicate routes at their declarations.
+- **Buffer reuse.** Fixed-width struct protocols support allocation-free hot paths after warmup. Generated codecs can append directly to a caller-owned LuminPack buffer.
+- **Connection management.** Sessions support heartbeats, RPC timeouts and queue limits. A Gate can authorize each forwarding alias.
 
 ## 📦 Installation
 
@@ -107,27 +54,15 @@ The runtime targets `net8.0`, `net9.0`, `net10.0`, and `netstandard2.1`. Use the
 
 ## 🚀 Quick Start
 
-For AI coding assistants, copy the `skills/luminnet` folder into your assistant’s skill directory. It covers writing protocols, binding static handlers and using generated client and Gate APIs. [LuminNet skill](skills/luminnet/SKILL.md)
+Start with the runnable TCP example or run the three KCP sample programs. [Getting started](docs/getting-started.md) · [AI coding skill](skills/luminnet/SKILL.md)
 
-A shared `Request` can be sent as a one-way message or as an RPC returning `Response`. This complete `Program.cs` sends one of each and prints `322` and `2000`.
+## 🧭 A Quick Tour
+
+### Define the shared protocol and the server methods
+
+`IMessage` enables one-way sends. `IRpc<Response>` pairs the request with its reply. Put the two models in the shared project and the handler in the server project.
 
 ```csharp
-using System;
-using LuminNet;
-using LuminNet.Enum;
-using LuminNet.Generated;
-
-try
-{
-    LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 9000, RpcHandlers.All);
-    using var session = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 9000);
-    await session.SendRequest(322);
-    var request = new Request { ID = 1000 };
-    Response response = await session.SendRpc(request);
-    Console.WriteLine(response.ID); // 2000
-}
-finally { LuminNetwork.Shutdown(); }
-
 public class Request : IMessage, IRpc<Response> { public int ID; }
 public class Response { public int ID; }
 
@@ -138,35 +73,64 @@ public static class RequestHandler
 }
 ```
 
-## 🧭 A Quick Tour
+### Send fields or a request instance
 
-<details>
-<summary><strong>Send a one-way message</strong></summary>
+On a connected session, a one-way send completes after the local write. An RPC completes when the reply arrives.
 
-Implement `IMessage` and declare a `public static` method such as `LogRequest(Request message)` in a static class ending in `Handler` or `Handlers`. Use `await session.SendRequest(322)` for fields or `await session.Send(request)` for an existing instance. Completion means the local write finished.
+```csharp
+await session.SendRequest(322);
+Response response = await session.RequestAsync(1000);
+Console.WriteLine(response.ID); // 2000
+```
 
-</details>
+If you already have a request, the client can infer its response type.
 
-<details>
-<summary><strong>Forward a request through a Gate</strong></summary>
+```csharp
+var request = new Request { ID = 7 };
+await session.Send(request);
+Response response = await session.SendRpc(request);
+Console.WriteLine(response.ID); // 1007
+```
 
-Add `[LuminNetAutoSwitching("Server")]` to the request to forward both send modes by default. Pass `route: "World"` to use another alias or `route: null` to dispatch on the connected peer. Register the backend alias and configure forwarding authorization on the Gate. [Gate sample](samples/LuminNet.Gate/Program.cs) · [Security policy](SECURITY.md)
+### Forward through a Gate
 
-</details>
+On the Gate, connect the backend under the alias `Server` and listen for clients.
 
-<details>
-<summary><strong>Reuse an existing reply</strong></summary>
+```csharp
+LuminNetwork.AuthorizeForwarding = (_, route) => route == "Server";
+LuminNetwork.Connect("Server", NetworkProtocol.Tcp, "127.0.0.1", 9000);
+LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 8080);
+LuminNetwork.KeepAlive();
+```
 
-For attribute-based protocols, call `SendPingForPong(request, reply)` to deserialize into the supplied object. Give each in-flight request its own destination. [Ownership and dispatch](docs/architecture.md)
+The client connects to the Gate and selects the backend. Add `[LuminNetAutoSwitching("Server")]` to the shared request to make that route the default.
 
-</details>
+```csharp
+using var gate = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 8080);
+Response response = await gate.RequestAsync(1000, route: "Server");
+```
 
-<details>
-<summary><strong>Share protocol models between projects</strong></summary>
+### Append a payload to an existing buffer
 
-Reference the generator in the shared request project and in the server handler project. The client uses the shared assembly and runtime. [Request](samples/LuminNet.Samples.Shared/Add.cs) · [Handler](samples/LuminNet.Server/AddHandler.cs)
+The generated writer returns the number of payload bytes appended. Use the offset and length to read back just that request.
 
-</details>
+```csharp
+using var writer = new LuminPack.Utility.LuminBufferWriter(true);
+var request = new Request { ID = 123 };
+int start = writer.CurrentIndex;
+int length = RequestRpcProtocol.WriteRequest(writer, in request);
+Request decoded = RequestRpcProtocol.ReadRequest(writer.GetSpan().Slice(start, length));
+```
+
+### Reuse a reply in an attribute-based protocol
+
+Give each in-flight RPC its own destination. The attribute-based Echo example decodes into the supplied object and reuses its byte array. [Echo protocol](tests/LuminNet.Tests/ProtocolTests.cs)
+
+```csharp
+var request = new Echo { Id = 7, Data = new byte[128] };
+var destination = new EchoReply { Data = new byte[128] };
+EchoReply reply = await session.SendEchoForEchoReply(request, destination);
+```
 
 ## 📊 Benchmarks
 
@@ -193,7 +157,7 @@ The two-process LuminNet TCP echo benchmark uses one loopback connection, two co
 | 🚀 | [Getting started](docs/getting-started.md) | Candidate install, source build, and the TCP and KCP examples |
 | 🧭 | [Architecture](docs/architecture.md) | Dispatch, framing, forwarding, and object lifetimes |
 | 📡 | [Wire protocol](docs/protocol.md) | v2 header, opcodes, and migration |
-| 🧰 | [Diagnostics and code fixes](docs/diagnostics.md) | LUMIN001–LUMIN012 and IDE actions |
+| 🧰 | [Diagnostics and code fixes](docs/diagnostics.md) | LUMIN001–LUMIN016 and IDE actions |
 | 🛡️ | [Security](SECURITY.md) | Deployment boundaries, default limits, and private reporting |
 | 🧪 | [Validation](docs/validation.md) · [Fuzzing](docs/fuzzing.md) | CI, coverage, and corpus replay |
 | 📁 | [Repository layout](docs/repository-layout.md) | Solution folders, build properties, and project roles |

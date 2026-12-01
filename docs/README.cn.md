@@ -18,7 +18,7 @@
 [English](../README.md) · **简体中文**
 
 [快速开始](#-快速开始) ·
-[.NET 特性](#-net-特性) ·
+[功能速览](#-功能速览) ·
 [文档](#-文档) ·
 [基准测试](#-基准测试) ·
 [发行包](#-发行包)
@@ -27,66 +27,13 @@
 
 ---
 
-**LuminNet** 面向实时应用、游戏服务端和网关。在共享项目声明请求，服务端提供独立静态处理方法，客户端直接调用生成的扩展方法。Gate 按会话别名转发编码后的 payload，并关联不同连接上的 RPC 请求与回包。[线协议](protocol.md)
-
-| 传输 | 典型用途 |
-| --- | --- |
-| TCP | 服务端与网关之间的流式连接 |
-| WebSocket | 通过 WebSocket 基础设施传输二进制消息 |
-| KCP | 基于 UDP 的可靠传输 |
+**LuminNet** 是面向实时应用和游戏服务端的 .NET 网络库。在共享项目写一次请求类型，服务端写静态方法，客户端就能通过 TCP、二进制 WebSocket 或 KCP 调用它。需要网关时，Gate 可以把同一个请求转发到指定后端。
 
 ## 🌟 .NET 特性
 
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ⚡ 源生成 RPC
-
-Roslyn 生成强类型请求与响应方法、接收分发和 LuminPack 编解码调用。编译期诊断指出冲突的路由和不匹配的处理器声明。
-
-</td>
-<td width="50%" valign="top">
-
-### ♻️ 复用接收对象
-
-回包可填充已有对象，符合条件的处理器可复用请求与响应实例。协议指南说明对象所有权与复用边界。
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🌐 三种传输
-
-TCP、二进制 WebSocket 和 KCP 共用同一套帧格式，业务处理器使用同一套生成 API。
-
-</td>
-<td valign="top">
-
-### 🔗 Gate 转发
-
-纯转发 Gate 读取帧元数据，重映射 RPC ID，再透传 payload。应用可按会话与别名控制转发权限。
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### 🛡️ 有界队列
-
-每个会话可限制在途 RPC、等待处理的缓冲区和明文 TCP 写入队列。通过心跳和回包超时管理连接生命周期。
-
-</td>
-<td valign="top">
-
-### 🧰 IDE 支持
-
-生成器在声明处报告问题。兼容的 IDE 可批量修复 `partial`、`static` 和可见性。
-
-</td>
-</tr>
-</table>
+- **强类型消息与 RPC。** 编译器从 C# 协议生成客户端调用和服务端分发，并在声明处指出签名错误或重复路由。
+- **缓冲区复用。** 定宽结构体协议支持预热后零分配的热路径，生成的编解码器可直接向已有的 LuminPack 缓冲区追加数据。
+- **连接管理。** 会话支持心跳、RPC 超时和队列限额。Gate 可以按会话和后端别名授权转发。
 
 ## 📦 安装
 
@@ -107,27 +54,15 @@ TCP、二进制 WebSocket 和 KCP 共用同一套帧格式，业务处理器使�
 
 ## 🚀 快速开始
 
-使用 AI 编写业务代码时，可以把 `skills/luminnet` 目录复制到助手的技能目录。指南提供协议、静态处理器、客户端调用和 Gate 路由的写法。[LuminNet skill](../skills/luminnet/SKILL.md)
+入门指南提供可直接运行的 TCP 示例，以及独立的 KCP 服务端、Gate 和客户端。[入门指南](getting-started.md) · [AI 编程技能](../skills/luminnet/SKILL.md)
 
-同一个 `Request` 可以单向发送，也可以作为 RPC 等待 `Response`。下面的完整 `Program.cs` 各发一次，输出 `322` 和 `2000`。
+## 🧭 功能速览
+
+### 定义共享协议和服务端方法
+
+`IMessage` 支持单向发送，`IRpc<Response>` 指定 RPC 回包类型。两个协议类型放在共享项目，处理方法放在服务端。
 
 ```csharp
-using System;
-using LuminNet;
-using LuminNet.Enum;
-using LuminNet.Generated;
-
-try
-{
-    LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 9000, RpcHandlers.All);
-    using var session = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 9000);
-    await session.SendRequest(322);
-    var request = new Request { ID = 1000 };
-    Response response = await session.SendRpc(request);
-    Console.WriteLine(response.ID); // 2000
-}
-finally { LuminNetwork.Shutdown(); }
-
 public class Request : IMessage, IRpc<Response> { public int ID; }
 public class Response { public int ID; }
 
@@ -138,35 +73,64 @@ public static class RequestHandler
 }
 ```
 
-## 🧭 功能速览
+### 直接传字段，也可以传请求对象
 
-<details>
-<summary><strong>发送单向消息</strong></summary>
+在已连接的会话上，单向发送等待本地写出，RPC 等待服务端回包。
 
-协议实现 `IMessage`，接收端在以 `Handler` 或 `Handlers` 结尾的静态类中写 `public static void LogRequest(Request message)`，方法名由业务决定。客户端可按字段调用 `await session.SendRequest(322)`，已有实例可调用 `await session.Send(request)`。发送完成表示本地帧已写出。
+```csharp
+await session.SendRequest(322);
+Response response = await session.RequestAsync(1000);
+Console.WriteLine(response.ID); // 2000
+```
 
-</details>
+手里已有请求对象时，客户端可以自动推断回包类型。
 
-<details>
-<summary><strong>通过 Gate 转发</strong></summary>
+```csharp
+var request = new Request { ID = 7 };
+await session.Send(request);
+Response response = await session.SendRpc(request);
+Console.WriteLine(response.ID); // 1007
+```
 
-协议上加 `[LuminNetAutoSwitching("Server")]`，单向消息和 RPC 默认经 Gate 发到 `Server`。单次调用可用 `route: "World"` 改目标，或用 `route: null` 让当前对端处理。Gate 为后端连接注册别名并配置转发权限。[Gate 示例](../samples/LuminNet.Gate/Program.cs) · [安全策略](../SECURITY.md)
+### 通过 Gate 转发
 
-</details>
+Gate 用 `Server` 作为后端连接的别名，然后监听客户端连接。
 
-<details>
-<summary><strong>复用已有回包对象</strong></summary>
+```csharp
+LuminNetwork.AuthorizeForwarding = (_, route) => route == "Server";
+LuminNetwork.Connect("Server", NetworkProtocol.Tcp, "127.0.0.1", 9000);
+LuminNetwork.Listen(NetworkProtocol.Tcp, "127.0.0.1", 8080);
+LuminNetwork.KeepAlive();
+```
 
-使用特性协议时，调用 `SendPingForPong(request, reply)`，将回包读取到指定对象。每个在途请求使用自己的目标对象。[收发与对象所有权](architecture.cn.md)
+客户端连到 Gate，调用时指定后端。在共享请求上加 `[LuminNetAutoSwitching("Server")]`，即可把它设为默认路由。
 
-</details>
+```csharp
+using var gate = await LuminNetwork.ConnectAsync(NetworkProtocol.Tcp, "127.0.0.1", 8080);
+Response response = await gate.RequestAsync(1000, route: "Server");
+```
 
-<details>
-<summary><strong>跨项目共享协议模型</strong></summary>
+### 向已有缓冲区追加 payload
 
-共享协议项目与服务端处理器项目引用生成器。客户端只需引用共享程序集和运行库。[请求](../samples/LuminNet.Samples.Shared/Add.cs) · [静态处理器](../samples/LuminNet.Server/AddHandler.cs)
+写入方法返回追加的字节数。用写入前的位置和返回长度，就能单独读回这一条请求。
 
-</details>
+```csharp
+using var writer = new LuminPack.Utility.LuminBufferWriter(true);
+var request = new Request { ID = 123 };
+int start = writer.CurrentIndex;
+int length = RequestRpcProtocol.WriteRequest(writer, in request);
+Request decoded = RequestRpcProtocol.ReadRequest(writer.GetSpan().Slice(start, length));
+```
+
+### 在特性协议中复用回包
+
+每个在途 RPC 使用自己的目标对象。下面的 Echo 协议会把回包读入已有对象，并复用它的字节数组。[Echo 协议示例](../tests/LuminNet.Tests/ProtocolTests.cs)
+
+```csharp
+var request = new Echo { Id = 7, Data = new byte[128] };
+var destination = new EchoReply { Data = new byte[128] };
+EchoReply reply = await session.SendEchoForEchoReply(request, destination);
+```
 
 ## 📊 基准测试
 
@@ -193,7 +157,7 @@ LuminNet 的同机 TCP 回显基准使用两个独立进程，通过一条回环
 | 🚀 | [入门](getting-started.md) | 安装候选包、从源码构建、运行 TCP 和 KCP 示例 |
 | 🧭 | [架构](architecture.cn.md) | 收发、转发、分发和对象所有权 |
 | 📡 | [线协议](protocol.md) | v2 帧头、操作码和迁移 |
-| 🧰 | [生成器诊断与 CodeFix](diagnostics.md) | LUMIN001–LUMIN012 和 IDE 修复 |
+| 🧰 | [生成器诊断与 CodeFix](diagnostics.md) | LUMIN001–LUMIN016 和 IDE 修复 |
 | 🛡️ | [安全](../SECURITY.md) | 部署边界、默认限额和私有报告 |
 | 🧪 | [工程验证](validation.md) · [Fuzz](fuzzing.md) | CI、覆盖率和语料回放 |
 | 📁 | [项目结构](repository-layout.md) | 解决方案分组、构建设置和项目职责 |
